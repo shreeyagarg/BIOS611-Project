@@ -10,8 +10,15 @@ wealth    <- read_csv("derived_data/sba_wealth.csv")
 
 #For this project, I use WHO data to look at how maternal mortality and reproductive care have changed over time, the impact of family planning on maternal mortality, and how family planning availability is different in urban vs rural regions, and socioeconomic status.
 
-#Figure 1: Maternal mortality over time
+#Figure 1: Maternal mortality over time by region
 ```{r fig1}
+ggplot(trends, aes(year, mmr, colour = region)) +
+  geom_line() +
+  labs(x = "Year", y = "Maternal deaths per 100,000 live births",
+       colour = "WHO region",
+       title = "Maternal mortality ratio by WHO region") +
+  theme_minimal()
+
 world_2000 <- filter(trends, region == "World", year == 2000)
 world_2023 <- filter(trends, region == "World", year == 2023)
 pct_change <- 100 * (world_2023$mmr - world_2000$mmr) / world_2000$mmr
@@ -21,19 +28,41 @@ summary(aov(log10(mmr) ~ region, data = countries))
 
 #Figure 2: Availability of family planning and impact on maternal mortality
 
-```{r regression}
+```{r fig2}
+ggplot(countries, aes(family_planning, mmr)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Family planning need met (%)",
+       y = "Maternal deaths per 100,000 live births",
+       title = "Maternal mortality vs family planning (one point per country)") +
+  theme_minimal()
+
 fit <- lm(mmr ~ family_planning, data = countries)
 summary(fit)
 ```
 
 #Figure 3: Availability of family planning in urban vs rural regions 
 
-```{r ttest-urban}
+```{r fig3}
+ggplot(urban_rural, aes(rural, urban)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_point() +
+  labs(x = "Rural women (%)", y = "Urban women (%)",
+       title = "Family planning need met: urban vs rural (one point per country)") +
+  theme_minimal()
+
 t.test(urban_rural$urban, urban_rural$rural, paired = TRUE)
 ```
 
 #Figure 4: #Figure 3: Availability of family planning by socioeconomic status
 
-```{r ttest-wealth}
+```{r fig4}
+ggplot(wealth, aes(poorest, richest)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_point() +
+  labs(x = "Poorest 20% of households (%)", y = "Richest 20% of households (%)",
+       title = "Family planning need met: richest vs poorest (one point per country)") +
+  theme_minimal()
+
 t.test(wealth$richest, wealth$poorest, paired = TRUE)
 ```
