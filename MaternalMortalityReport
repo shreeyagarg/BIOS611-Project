@@ -3,10 +3,10 @@
 knitr::opts_chunk$set(echo = FALSE)
 library(tidyverse)
 
-trends    <- read_csv("derived_data/region_trends.csv")
-countries <- read_csv("derived_data/countries.csv")
-urban_rural <- read_csv("derived_data/sba_urban_rural.csv")
-wealth    <- read_csv("derived_data/sba_wealth.csv")
+trends      <- read_csv("clean_data/trends.csv")
+countries   <- read_csv("clean_data/countries.csv")
+urban_rural <- read_csv("clean_data/urban_rural.csv")
+wealth      <- read_csv("clean_data/wealth.csv")
 
 #For this project, I use WHO data to look at how maternal mortality and reproductive care have changed over time, the impact of family planning on maternal mortality, and how family planning availability is different in urban vs rural regions, and socioeconomic status.
 
@@ -25,6 +25,9 @@ pct_change <- 100 * (world_2023$mmr - world_2000$mmr) / world_2000$mmr
 
 summary(aov(log10(mmr) ~ region, data = countries))
 ```
+The p-value is less than 0.001, so maternal mortality is significantly different
+between WHO regions.
+
 
 #Figure 2: Availability of family planning and impact on maternal mortality
 
@@ -40,6 +43,10 @@ ggplot(countries, aes(family_planning, mmr)) +
 fit <- lm(mmr ~ family_planning, data = countries)
 summary(fit)
 ```
+Countries where more women have their family planning needs met have lower
+maternal mortality. For every 1% increase in family planning, maternal
+mortality drops by about 5 deaths per 100,000.
+
 
 #Figure 3: Availability of family planning in urban vs rural regions 
 
@@ -53,6 +60,9 @@ ggplot(urban_rural, aes(rural, urban)) +
 
 t.test(urban_rural$urban, urban_rural$rural, paired = TRUE)
 ```
+On average, family planning need met was 6.7 percent higher for urban
+women than for rural women in the same country. 
+
 
 #Figure 4: #Figure 3: Availability of family planning by socioeconomic status
 
@@ -66,3 +76,18 @@ ggplot(wealth, aes(poorest, richest)) +
 
 t.test(wealth$richest, wealth$poorest, paired = TRUE)
 ```
+On average, family planning need met was 13.4 percent higher for the
+richest households than for the poorest households in the same country. 
+
+
+Conclusions:
+Global maternal mortality fell by about 40% between 2000 and 2023.
+MMR differs significantly between WHO regions (Figure 1).
+
+Countries where more women have their family planning needs met have lower
+maternal mortality (Figure 2).
+
+Within countries, rural women and women in the poorest households are less
+likely to have their family planning needs met. The gap between rich and poor
+(13.4%) is larger than the gap between urban and rural (6.7%)
+(Figures 3 and 4).
